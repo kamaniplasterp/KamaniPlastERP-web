@@ -596,6 +596,31 @@ export default function ProcessMastersView() {
         actions={renderPmActions()}
       />
 
+      {/* ── Process & Plant Masters Module Switcher Tabs ── */}
+      <div className="erp-subnav-pills" style={{ marginBottom: 16 }}>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'processMaster' ? 'active' : ''}`}
+          onClick={() => setActiveTab('processMaster')}
+        >
+          <Cog size={13} />
+          <span>Manufacturing Processes ({filteredProcesses.length})</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'locations' || activeTab === 'godowns' ? 'active' : ''}`}
+          onClick={() => setActiveTab('locations')}
+        >
+          <Warehouse size={13} />
+          <span>Godowns &amp; Locations ({filteredLocations.length})</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'productMatrix' ? 'active' : ''}`}
+          onClick={() => setActiveTab('productMatrix')}
+        >
+          <Layers size={13} />
+          <span>Product SKU Matrix</span>
+        </button>
+      </div>
+
       {/* ── Access Denied Banner if Tab Not Permitted ── */}
       {!canAccessTab(activeTab) && (
         <div style={{ textAlign: 'center', padding: '60px 20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', margin: '20px 0' }}>

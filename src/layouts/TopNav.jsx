@@ -296,6 +296,29 @@ export default function TopNav({ onNewJobWork, onSalesOrder, onOpenSimulator }) 
 
       {/* Right Actions */}
       <div className="topnav-actions">
+        {/* Local Emulator Mode Safe Badge */}
+        {import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true' && (
+          <div
+            title="Local Emulator Active: All manual data is stored in local memory only. Zero data is stored in the cloud database."
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              borderRadius: '20px',
+              color: '#047857',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              userSelect: 'none'
+            }}
+          >
+            <ShieldCheck size={14} color="#059669" />
+            <span>Local Emulator (Cloud Safe)</span>
+          </div>
+        )}
+
         {/* Notifications & Warnings Bell */}
         <div style={{ position: 'relative' }} ref={notifRef}>
           <button 

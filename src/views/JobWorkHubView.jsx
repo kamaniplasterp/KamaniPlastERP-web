@@ -956,6 +956,38 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
         actions={renderHeaderActions()}
       />
 
+      {/* ── Job Work Hub Navigation Switcher Tabs ── */}
+      <div className="erp-subnav-pills" style={{ marginBottom: 16 }}>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'orders' ? 'active' : ''}`}
+          onClick={() => setActiveTab('orders')}
+        >
+          <Briefcase size={13} />
+          <span>Outward &amp; Inward Challans ({liveJobWorks.length})</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'challanReport' ? 'active' : ''}`}
+          onClick={() => setActiveTab('challanReport')}
+        >
+          <Receipt size={13} />
+          <span>Challan Register &amp; Reconciliation</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'processorLedger' ? 'active' : ''}`}
+          onClick={() => setActiveTab('processorLedger')}
+        >
+          <Users size={13} />
+          <span>Processor Ledger &amp; Statements</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'scrapSettlement' ? 'active' : ''}`}
+          onClick={() => setActiveTab('scrapSettlement')}
+        >
+          <Scissors size={13} />
+          <span>Scrap &amp; Extra Cutting Settlements</span>
+        </button>
+      </div>
+
       {/* ── Access Denied Banner if Tab Not Permitted ── */}
       {!canAccessTab(activeTab) && (
         <div style={{ textAlign: 'center', padding: '60px 20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', margin: '20px 0' }}>

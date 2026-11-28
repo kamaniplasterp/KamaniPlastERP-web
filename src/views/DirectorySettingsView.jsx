@@ -1151,6 +1151,52 @@ export default function DirectorySettingsView() {
         actions={renderDirActions()}
       />
 
+      {/* ── Directory & Admin Module Switcher Tabs ── */}
+      <div className="erp-subnav-pills" style={{ marginBottom: 16 }}>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'directory' || activeTab === 'vendors' || activeTab === 'customers' ? 'active' : ''}`}
+          onClick={() => setActiveTab('directory')}
+        >
+          <Building size={13} />
+          <span>Business Directory</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'ratesValuation' || activeTab === 'rateMaster' || activeTab === 'valueMaster' ? 'active' : ''}`}
+          onClick={() => setActiveTab('ratesValuation')}
+        >
+          <Tag size={13} />
+          <span>Rates &amp; Valuation</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'settings' || activeTab === 'miscMaster' ? 'active' : ''}`}
+          onClick={() => setActiveTab('settings')}
+        >
+          <Package size={13} />
+          <span>Tare Standards &amp; Setup</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'rbac' ? 'active' : ''}`}
+          onClick={() => setActiveTab('rbac')}
+        >
+          <Shield size={13} />
+          <span>Roles &amp; Permissions</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'approvals' ? 'active' : ''}`}
+          onClick={() => setActiveTab('approvals')}
+        >
+          <ShieldCheck size={13} />
+          <span>Approvals Center</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'audit' ? 'active' : ''}`}
+          onClick={() => setActiveTab('audit')}
+        >
+          <Activity size={13} />
+          <span>System Audit Trail</span>
+        </button>
+      </div>
+
       {/* ── Access Denied Banner if Tab Not Permitted ── */}
       {!canAccessTab(activeTab) && (
         <div style={{ textAlign: 'center', padding: '60px 20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', margin: '20px 0' }}>

@@ -291,22 +291,92 @@
 }
 
 .header-btn-secondary {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
   color: #334155;
+  font-weight: 500;
 }
 
 .header-btn-secondary:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
-}
-
-.header-btn-secondary.active {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #1d4ed8;
+}
+
+.header-btn-secondary.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
   font-weight: 600;
+}
+
+/* Export CSV button - Soft emerald styling */
+button.header-btn[title*="Export"],
+button.header-btn[aria-label*="Export"] {
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #047857 !important;
+  font-weight: 600;
+}
+button.header-btn[title*="Export"]:hover,
+button.header-btn[aria-label*="Export"]:hover {
+  background: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+/* Stats button - Soft purple styling */
+button.header-btn[title*="Stats"],
+button.header-btn[aria-label*="Stats"] {
+  background: #f5f3ff !important;
+  border: 1px solid #ddd6fe !important;
+  color: #6d28d9 !important;
+  font-weight: 600;
+}
+button.header-btn[title*="Stats"]:hover,
+button.header-btn[aria-label*="Stats"]:hover {
+  background: #ede9fe !important;
+  border-color: #c4b5fd !important;
+  color: #5b21b6 !important;
+}
+button.header-btn[title*="Stats"].active,
+button.header-btn[aria-label*="Stats"].active {
+  background: #7c3aed !important;
+  border-color: #7c3aed !important;
+  color: #ffffff !important;
+}
+button.header-btn[title*="Stats"].active svg,
+button.header-btn[aria-label*="Stats"].active svg {
+  color: #ffffff !important;
+}
+
+/* Header search button */
+.header-search-btn {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+.header-search-btn:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+/* Advanced filter trigger button */
+.adv-filter-trigger {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+.adv-filter-trigger:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.adv-filter-trigger.active {
+  background: #ede9fe !important;
+  border-color: #a78bfa !important;
+  color: #5b21b6 !important;
 }
 
 .header-btn-badge {

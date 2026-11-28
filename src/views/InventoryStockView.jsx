@@ -5,7 +5,7 @@ import {
   AlertTriangle, ArrowUpDown, ChevronRight, Filter, Download,
   CheckCircle2, ArrowRight, Truck, FileText, Scale, BookOpen, Edit3, Check, Calendar,
   Printer, Clock, ShieldCheck, ShieldAlert, X, CheckSquare, XCircle, MapPin, ClipboardCheck,
-  BarChart3, ChevronDown, ChevronUp
+  BarChart3, ChevronDown, ChevronUp, Boxes
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import NewJobWorkModal from '../modals/NewJobWorkModal';
@@ -1161,7 +1161,7 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
             icon={Plus}
             label="Inward RM (GRN)"
             onClick={() => setShowRmInwardModal(true)}
-            style={{ color: '#16a34a', borderColor: '#bbf7d0' }}
+            style={{ backgroundColor: '#16a34a', color: '#ffffff', borderColor: '#16a34a', fontWeight: '600', boxShadow: '0 1px 3px rgba(22, 163, 74, 0.25)' }}
             title="Record Raw Material Inward (GRN)"
           />
           <HeaderButton
@@ -1292,6 +1292,45 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
         filterProps={invFilterProps}
         actions={renderInvActions()}
       />
+
+      {/* ── Inventory Hub Module Switcher Tabs ── */}
+      <div className="erp-subnav-pills" style={{ marginBottom: 16 }}>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'rm' ? 'active' : ''}`}
+          onClick={() => setActiveTab('rm')}
+        >
+          <Package size={13} />
+          <span>Raw Materials &amp; GRN</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'fg' ? 'active' : ''}`}
+          onClick={() => setActiveTab('fg')}
+        >
+          <Boxes size={13} />
+          <span>Finished Goods (FG)</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'bags' ? 'active' : ''}`}
+          onClick={() => setActiveTab('bags')}
+        >
+          <Layers size={13} />
+          <span>Bags &amp; Dual Stock</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'movements' || activeTab === 'traceability' ? 'active' : ''}`}
+          onClick={() => setActiveTab('movements')}
+        >
+          <History size={13} />
+          <span>Stock Movements &amp; Trace</span>
+        </button>
+        <button
+          className={`erp-subnav-pill ${activeTab === 'qc' ? 'active' : ''}`}
+          onClick={() => setActiveTab('qc')}
+        >
+          <ShieldCheck size={13} />
+          <span>QC Inspection Register</span>
+        </button>
+      </div>
 
       {/* ── Access Denied Banner if Tab Not Permitted ── */}
       {!canAccessTab(activeTab) && (
@@ -1589,18 +1628,18 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
         <div className="inv-section-card">
 
           {/* Sub-view Selector Tabs for RM Module */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', margin: '14px 0 10px 0', background: '#f1f5f9', padding: '4px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: '14px 0 10px 0', background: '#f1f5f9', padding: '4px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <button
               onClick={() => setRmSubView('ledger')}
               style={{
-                background: rmSubView === 'ledger' ? '#ffffff' : 'transparent',
-                color: rmSubView === 'ledger' ? '#0f172a' : '#64748b',
-                border: 'none',
+                background: rmSubView === 'ledger' ? '#2563eb' : '#ffffff',
+                color: rmSubView === 'ledger' ? '#ffffff' : '#475569',
+                border: rmSubView === 'ledger' ? '1px solid #2563eb' : '1px solid #e2e8f0',
                 borderRadius: '6px',
                 padding: '6px 14px',
                 fontSize: '0.8rem',
                 fontWeight: rmSubView === 'ledger' ? '600' : '500',
-                boxShadow: rmSubView === 'ledger' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: rmSubView === 'ledger' ? '0 1px 3px rgba(37,99,235,0.35)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
               }}
@@ -1610,14 +1649,14 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
             <button
               onClick={() => setRmSubView('inward')}
               style={{
-                background: rmSubView === 'inward' ? '#ffffff' : 'transparent',
-                color: rmSubView === 'inward' ? '#16a34a' : '#64748b',
-                border: 'none',
+                background: rmSubView === 'inward' ? '#16a34a' : '#ffffff',
+                color: rmSubView === 'inward' ? '#ffffff' : '#475569',
+                border: rmSubView === 'inward' ? '1px solid #16a34a' : '1px solid #e2e8f0',
                 borderRadius: '6px',
                 padding: '6px 14px',
                 fontSize: '0.8rem',
                 fontWeight: rmSubView === 'inward' ? '600' : '500',
-                boxShadow: rmSubView === 'inward' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: rmSubView === 'inward' ? '0 1px 3px rgba(22,163,74,0.35)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
               }}
@@ -1627,14 +1666,14 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
             <button
               onClick={() => setRmSubView('issue')}
               style={{
-                background: rmSubView === 'issue' ? '#ffffff' : 'transparent',
-                color: rmSubView === 'issue' ? '#7c3aed' : '#64748b',
-                border: 'none',
+                background: rmSubView === 'issue' ? '#7c3aed' : '#ffffff',
+                color: rmSubView === 'issue' ? '#ffffff' : '#475569',
+                border: rmSubView === 'issue' ? '1px solid #7c3aed' : '1px solid #e2e8f0',
                 borderRadius: '6px',
                 padding: '6px 14px',
                 fontSize: '0.8rem',
                 fontWeight: rmSubView === 'issue' ? '600' : '500',
-                boxShadow: rmSubView === 'issue' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: rmSubView === 'issue' ? '0 1px 3px rgba(124,58,237,0.35)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
               }}
@@ -1644,14 +1683,14 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
             <button
               onClick={() => setRmSubView('comp')}
               style={{
-                background: rmSubView === 'comp' ? '#ffffff' : 'transparent',
-                color: rmSubView === 'comp' ? '#ea580c' : '#64748b',
-                border: 'none',
+                background: rmSubView === 'comp' ? '#ea580c' : '#ffffff',
+                color: rmSubView === 'comp' ? '#ffffff' : '#475569',
+                border: rmSubView === 'comp' ? '1px solid #ea580c' : '1px solid #e2e8f0',
                 borderRadius: '6px',
                 padding: '6px 14px',
                 fontSize: '0.8rem',
                 fontWeight: rmSubView === 'comp' ? '600' : '500',
-                boxShadow: rmSubView === 'comp' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: rmSubView === 'comp' ? '0 1px 3px rgba(234,88,12,0.35)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
               }}

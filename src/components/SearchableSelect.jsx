@@ -24,6 +24,8 @@ export default function SearchableSelect({
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [isAddingCustom, setIsAddingCustom] = useState(false);
+  const [customInputVal, setCustomInputVal] = useState('');
 
   const containerRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -75,12 +77,17 @@ export default function SearchableSelect({
     if (isOpen) {
       setSearchQuery('');
       setHighlightedIndex(0);
+      setIsAddingCustom(false);
+      setCustomInputVal('');
       const timer = setTimeout(() => {
         if (searchInputRef.current) {
           searchInputRef.current.focus();
         }
       }, 50);
       return () => clearTimeout(timer);
+    } else {
+      setIsAddingCustom(false);
+      setCustomInputVal('');
     }
   }, [isOpen]);
 
@@ -264,8 +271,102 @@ export default function SearchableSelect({
                 className="searchable-select-custom-btn"
                 onClick={() => handleSelect(searchQuery.trim())}
               >
-                <Plus size={13} /> Use "{searchQuery.trim()}"
+                <Plus size={13} /> Add &amp; Select "{searchQuery.trim()}"
               </button>
+            )}
+
+            {/* If not searching, allow adding new option directly from the list */}
+            {allowCustom && !searchQuery.trim() && (
+              !isAddingCustom ? (
+                <button
+                  type="button"
+                  className="searchable-select-custom-btn"
+                  style={{ margin: '4px', width: 'calc(100% - 8px)' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsAddingCustom(true);
+                  }}
+                >
+                  <Plus size={13} /> + Add new option
+                </button>
+              ) : (
+                <div
+                  className="searchable-select-inline-add"
+                  onClick={e => e.stopPropagation()}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px',
+                    background: '#f8fafc',
+                    borderTop: '1px solid #e2e8f0'
+                  }}
+                >
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="Enter new option..."
+                    value={customInputVal}
+                    onChange={e => setCustomInputVal(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (customInputVal.trim()) {
+                          handleSelect(customInputVal.trim());
+                          setCustomInputVal('');
+                          setIsAddingCustom(false);
+                        }
+                      } else if (e.key === 'Escape') {
+                        setIsAddingCustom(false);
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: '5px 8px',
+                      fontSize: '0.8rem',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '4px',
+                      outline: 'none'
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (customInputVal.trim()) {
+                        handleSelect(customInputVal.trim());
+                        setCustomInputVal('');
+                        setIsAddingCustom(false);
+                      }
+                    }}
+                    style={{
+                      padding: '5px 10px',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingCustom(false)}
+                    style={{
+                      padding: '5px 6px',
+                      fontSize: '0.75rem',
+                      background: 'transparent',
+                      color: '#64748b',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )
             )}
           </div>
         </div>

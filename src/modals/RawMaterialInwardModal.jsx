@@ -1,19 +1,19 @@
 import { useState, useEffect } from 'react';
 import { X, Package, Calculator, Truck, FileText, CheckCircle2, AlertTriangle, Layers } from 'lucide-react';
-import { 
-  RM_ITEM_NAMES, 
-  RM_GRADES, 
-  RM_SUPPLIERS, 
+import {
+  RM_ITEM_NAMES,
+  RM_GRADES,
+  RM_SUPPLIERS,
   recordRmInward,
-  subscribeRawMaterials 
+  subscribeRawMaterials
 } from '../api/inventory.api';
 import { ARTICLE_TARE_DEFAULTS } from '../api/jobwork.api';
-import { 
-  subscribePersonnel, 
-  subscribeTareStandards, 
+import {
+  subscribePersonnel,
+  subscribeTareStandards,
   subscribeVendors,
-  DEFAULT_PERSONNEL, 
-  DEFAULT_TARE_STANDARDS 
+  DEFAULT_PERSONNEL,
+  DEFAULT_TARE_STANDARDS
 } from '../api/directory.api';
 import SearchableSelect from '../components/SearchableSelect';
 import { showAlert } from '../context/CustomAlertContext';
@@ -38,6 +38,14 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
   const [tareStandards, setTareStandards] = useState(DEFAULT_TARE_STANDARDS);
   const [liveVendors, setLiveVendors] = useState([]);
   const [liveMaterials, setLiveMaterials] = useState([]);
+  const [granualGradeOptions, setGranualGradeOptions] = useState(RM_GRADES);
+
+  const handleGradeChange = (val) => {
+    set('grade', val);
+    if (val && !granualGradeOptions.includes(val)) {
+      setGranualGradeOptions(prev => [...prev, val]);
+    }
+  };
 
   useEffect(() => {
     const unsubP = subscribePersonnel((list) => {
@@ -259,47 +267,41 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
               />
             </div>
             <div className="mform-field">
-              <label className="mform-label">Item Name <span className="req">*</span></label>
+              <label className="mform-label">Granual type <span className="req">*</span></label>
               <SearchableSelect
                 value={form.itemName}
                 onChange={val => set('itemName', val)}
                 options={CORE_POLYMER_ITEMS}
-                placeholder="-- Select Item --"
-                searchPlaceholder="Search item..."
+                placeholder="-- Select Granual Type --"
+                searchPlaceholder="Search granual type..."
                 required
               />
             </div>
-
-            {/* Item 7: Conditional Grade vs Color */}
-            {isReprocessed ? (
-              <div className="mform-field">
-                <label className="mform-label">Grade (Reprocessed) <span className="req">*</span></label>
-                <input
-                  type="text"
-                  className="mform-input"
-                  placeholder="e.g. RP Grade 1, Mix Reprocess"
-                  value={form.grade}
-                  onChange={e => set('grade', e.target.value)}
-                  required
-                />
-              </div>
-            ) : (
-              <div className="mform-field">
-                <label className="mform-label">Material Color <span className="req">*</span></label>
-                <SearchableSelect
-                  value={form.materialColor}
-                  onChange={val => set('materialColor', val)}
-                  options={MATERIAL_COLORS}
-                  placeholder="-- Select Color --"
-                  searchPlaceholder="Search color..."
-                  required
-                />
-              </div>
-            )}
+            <div className="mform-field">
+              <label className="mform-label">granual grade</label>
+              <SearchableSelect
+                value={form.grade}
+                onChange={handleGradeChange}
+                options={granualGradeOptions}
+                placeholder="-- Select or Add Grade --"
+                searchPlaceholder="Search or type new grade..."
+                allowCustom={true}
+              />
+            </div>
           </div>
 
-          {/* Row 3: Material Form, Packaging, Batch Number & Challan Billed Net Wt (Item 8) */}
-          <div className="mform-row mform-col-4" style={{ marginTop: '4px' }}>
+          <div className="mform-row mform-col-2" style={{ marginTop: '4px' }}>
+            <div className="mform-field">
+              <label className="mform-label">Material Color <span className="req">*</span></label>
+              <SearchableSelect
+                value={form.materialColor}
+                onChange={val => set('materialColor', val)}
+                options={MATERIAL_COLORS}
+                placeholder="-- Select Color --"
+                searchPlaceholder="Search color..."
+                required
+              />
+            </div>
             <div className="mform-field">
               <label className="mform-label">Material Form <span className="req">*</span></label>
               <SearchableSelect
@@ -311,63 +313,66 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
                 required
               />
             </div>
-            <div className="mform-field">
-              <label className="mform-label">Packaging Type <span className="req">*</span></label>
-              <SearchableSelect
-                value={form.packaging}
-                onChange={val => set('packaging', val)}
-                options={PACKAGING_OPTIONS.map(opt => ({ value: opt.id, label: opt.label }))}
-                placeholder="-- Select Packaging --"
-                searchPlaceholder="Search packaging..."
-                required
-              />
-              {/* Radio button under packaging type for Laminated or Non-Laminated */}
-              <div 
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '12px', 
-                  marginTop: '6px',
-                  padding: '4px 8px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '6px',
-                  width: 'fit-content'
-                }}
-              >
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', cursor: 'pointer', color: form.laminationType === 'Laminated' ? '#0f172a' : '#64748b', fontWeight: form.laminationType === 'Laminated' ? 600 : 500 }}>
-                  <input
-                    type="radio"
-                    name="laminationType"
-                    value="Laminated"
-                    checked={form.laminationType === 'Laminated'}
-                    onChange={() => set('laminationType', 'Laminated')}
-                    style={{ accentColor: '#0f172a', cursor: 'pointer' }}
-                  />
-                  <span>Laminated</span>
-                </label>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', cursor: 'pointer', color: form.laminationType === 'Non-Laminated' ? '#0f172a' : '#64748b', fontWeight: form.laminationType === 'Non-Laminated' ? 600 : 500 }}>
-                  <input
-                    type="radio"
-                    name="laminationType"
-                    value="Non-Laminated"
-                    checked={form.laminationType === 'Non-Laminated'}
-                    onChange={() => set('laminationType', 'Non-Laminated')}
-                    style={{ accentColor: '#0f172a', cursor: 'pointer' }}
-                  />
-                  <span>Non-Laminated</span>
-                </label>
-              </div>
+          </div>
+
+          <div className="mform-field" style={{ marginTop: '4px' }}>
+            <label className="mform-label">Packaging Type <span className="req">*</span></label>
+            <SearchableSelect
+              value={form.packaging}
+              onChange={val => set('packaging', val)}
+              options={PACKAGING_OPTIONS.map(opt => ({ value: opt.id, label: opt.label }))}
+              placeholder="-- Select Packaging --"
+              searchPlaceholder="Search packaging..."
+              required
+            />
+            {/* Radio button under packaging type for Laminated or Non-Laminated */}
+            <div 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '12px', 
+                marginTop: '6px',
+                padding: '4px 8px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '6px',
+                width: 'fit-content'
+              }}
+            >
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', cursor: 'pointer', color: form.laminationType === 'Laminated' ? '#0f172a' : '#64748b', fontWeight: form.laminationType === 'Laminated' ? 600 : 500 }}>
+                <input
+                  type="radio"
+                  name="laminationType"
+                  value="Laminated"
+                  checked={form.laminationType === 'Laminated'}
+                  onChange={() => set('laminationType', 'Laminated')}
+                  style={{ accentColor: '#0f172a', cursor: 'pointer' }}
+                />
+                <span>Laminated</span>
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', cursor: 'pointer', color: form.laminationType === 'Non-Laminated' ? '#0f172a' : '#64748b', fontWeight: form.laminationType === 'Non-Laminated' ? 600 : 500 }}>
+                <input
+                  type="radio"
+                  name="laminationType"
+                  value="Non-Laminated"
+                  checked={form.laminationType === 'Non-Laminated'}
+                  onChange={() => set('laminationType', 'Non-Laminated')}
+                  style={{ accentColor: '#0f172a', cursor: 'pointer' }}
+                />
+                <span>Non-Laminated</span>
+              </label>
             </div>
+          </div>
+
+          <div className="mform-row mform-col-2" style={{ marginTop: '4px' }}>
             <div className="mform-field">
-              <label className="mform-label">Batch Number <span className="req">*</span></label>
+              <label className="mform-label">Batch Number</label>
               <input
                 type="text"
                 className="mform-input"
                 placeholder="e.g. BATCH-2026-001"
                 value={form.batchNumber}
                 onChange={e => set('batchNumber', e.target.value)}
-                required
               />
             </div>
             <div className="mform-field">
