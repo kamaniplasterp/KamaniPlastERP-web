@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowLeft,
   Printer,
+  Edit3,
   Scale,
   Package,
   Calendar,
@@ -22,7 +23,7 @@ import { printGRN } from '../utils/printDocument';
 import PageHeader from '../components/PageHeader';
 import '../styles/JobWorkHub.css';
 
-export default function GrnDetailView({ inward, onBack, onUpdateQc, onOpenQcModal }) {
+export default function GrnDetailView({ inward, onBack, onUpdateQc, onOpenQcModal, onEdit }) {
   if (!inward) return null;
 
   const grossWeight = Number(inward.grossWeight || 0);
@@ -125,6 +126,17 @@ export default function GrnDetailView({ inward, onBack, onUpdateQc, onOpenQcModa
               <ArrowLeft size={14} />
               <span>Back to Inward Register</span>
             </button>
+            {onEdit && (
+              <button
+                type="button"
+                className="header-btn header-btn-secondary"
+                onClick={() => onEdit(inward)}
+                style={{ background: '#2563eb', color: '#ffffff', borderColor: '#2563eb', fontWeight: 600 }}
+              >
+                <Edit3 size={14} />
+                <span>Edit GRN</span>
+              </button>
+            )}
             <button
               type="button"
               className="header-btn header-btn-primary"

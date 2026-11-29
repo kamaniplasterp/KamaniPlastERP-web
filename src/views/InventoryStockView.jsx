@@ -259,6 +259,7 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
   const [selectedBagForDrawer, setSelectedBagForDrawer] = useState(null);
   const [isBagDrawerOpen, setIsBagDrawerOpen] = useState(false);
   const [selectedInward, setSelectedInward] = useState(null);
+  const [editingInward, setEditingInward] = useState(null);
 
   const handleOpenBagDrawer = (bag) => {
     setSelectedBagForDrawer(bag);
@@ -1277,6 +1278,7 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
         onBack={() => setSelectedInward(null)} 
         onUpdateQc={handleUpdateQc} 
         onOpenQcModal={handleOpenQcModal}
+        onEdit={(inw) => setEditingInward(inw)}
       />
     );
   }
@@ -1749,7 +1751,14 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRm.map(row => (
+                  {filteredRm.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                        No raw material stock records found. Click <strong>+ Inward RM (GRN)</strong> to record your first receipt.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRm.map(row => (
                     <tr
                       key={row.id || row.code}
                       onClick={() => handleOpenDrawer(row)}
@@ -1794,7 +1803,7 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -1813,12 +1822,13 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                     <th style={{ textAlign: 'right' }}>WEIGHT (NET / GROSS)</th>
                     <th style={{ textAlign: 'center' }}>BAG STOCK</th>
                     <th style={{ textAlign: 'center', minWidth: '160px' }}>QUALITY INSPECTION</th>
+                    <th style={{ textAlign: 'center', minWidth: '80px' }}>ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredRmInwards.length === 0 ? (
                     <tr>
-                      <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                      <td colSpan="8" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
                         No Raw Material Inward records found. Click <strong>+ Inward RM (GRN)</strong> to record your first polymer receipt.
                       </td>
                     </tr>
@@ -2055,6 +2065,34 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                               );
                             })()}
                           </td>
+                          <td style={{ textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingInward(inw);
+                              }}
+                              style={{
+                                padding: '4px 10px',
+                                fontSize: '0.74rem',
+                                fontWeight: 600,
+                                background: '#eff6ff',
+                                color: '#1d4ed8',
+                                border: '1px solid #bfdbfe',
+                                borderRadius: '5px',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                transition: 'all 0.15s ease'
+                              }}
+                              title="Edit this Raw Material Inward (GRN) record"
+                              onMouseEnter={e => e.currentTarget.style.background = '#dbeafe'}
+                              onMouseLeave={e => e.currentTarget.style.background = '#eff6ff'}
+                            >
+                              <Edit3 size={12} /> Edit
+                            </button>
+                          </td>
                         </tr>
                       );
                     })
@@ -2242,56 +2280,64 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredFg.map(row => (
-                  <tr
-                    key={row.code}
-                    onClick={() => handleOpenDrawer({
-                      id: row.id,
-                      type: 'fg',
-                      code: row.code,
-                      name: row.name,
-                      brand: 'Kamani Plastic Industries',
-                      grade: row.diaColor,
-                      availFactory: row.freeStock,
-                      atJobWork: row.reserved,
-                      totalBalance: row.physicalStock,
-                    })}
-                    style={{ cursor: 'pointer' }}
-                    title={`Click to open product side drawer for ${row.code}`}
-                  >
-                    <td className="td-code">{row.code}</td>
-                    <td>
-                      <div className="inv-item-name">{row.name}</div>
-                      <div className="inv-item-sub">{row.diaColor} • {row.sub}</div>
-                    </td>
-                    <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.physicalStock}</td>
-                    <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.reserved}</td>
-                    <td className="td-qty-green" style={{ textAlign: 'right', fontWeight: '800' }}>
-                      {row.freeStock}
-                      {row.status === 'LOW STOCK' && (
-                        <span style={{ display: 'block', fontSize: '0.68rem', color: '#dc2626', fontWeight: '600' }}>Low Reserve</span>
-                      )}
-                    </td>
-                    <td className="td-rate" style={{ textAlign: 'right' }}>{row.rate}</td>
-                    <td className="td-valuation" style={{ textAlign: 'right', fontWeight: '700' }}>{row.valuation}</td>
-                    <td style={{ textAlign: 'center' }}>
-                      <div className="inv-action-group" onClick={e => e.stopPropagation()}>
-                        <button
-                          className="inv-btn-ghost-sm"
-                          onClick={() => {
-                            setSelectedMaterial({ id: row.id, type: 'fg', code: row.code, name: row.name, freeStock: row.freeStock });
-                            setShowAddFgStockModal(true);
-                          }}
-                        >
-                          + Stock
-                        </button>
-                        <button className="inv-btn-issue" onClick={triggerSalesModal}>
-                          Book Order
-                        </button>
-                      </div>
+                {filteredFg.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No Finished Goods stock records found. Click <strong>+ Add Product SKU</strong> to create one.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredFg.map(row => (
+                    <tr
+                      key={row.code}
+                      onClick={() => handleOpenDrawer({
+                        id: row.id,
+                        type: 'fg',
+                        code: row.code,
+                        name: row.name,
+                        brand: 'Kamani Plastic Industries',
+                        grade: row.diaColor,
+                        availFactory: row.freeStock,
+                        atJobWork: row.reserved,
+                        totalBalance: row.physicalStock,
+                      })}
+                      style={{ cursor: 'pointer' }}
+                      title={`Click to open product side drawer for ${row.code}`}
+                    >
+                      <td className="td-code">{row.code}</td>
+                      <td>
+                        <div className="inv-item-name">{row.name}</div>
+                        <div className="inv-item-sub">{row.diaColor} • {row.sub}</div>
+                      </td>
+                      <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.physicalStock}</td>
+                      <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.reserved}</td>
+                      <td className="td-qty-green" style={{ textAlign: 'right', fontWeight: '800' }}>
+                        {row.freeStock}
+                        {row.status === 'LOW STOCK' && (
+                          <span style={{ display: 'block', fontSize: '0.68rem', color: '#dc2626', fontWeight: '600' }}>Low Reserve</span>
+                        )}
+                      </td>
+                      <td className="td-rate" style={{ textAlign: 'right' }}>{row.rate}</td>
+                      <td className="td-valuation" style={{ textAlign: 'right', fontWeight: '700' }}>{row.valuation}</td>
+                      <td style={{ textAlign: 'center' }}>
+                        <div className="inv-action-group" onClick={e => e.stopPropagation()}>
+                          <button
+                            className="inv-btn-ghost-sm"
+                            onClick={() => {
+                              setSelectedMaterial({ id: row.id, type: 'fg', code: row.code, name: row.name, freeStock: row.freeStock });
+                              setShowAddFgStockModal(true);
+                            }}
+                          >
+                            + Stock
+                          </button>
+                          <button className="inv-btn-issue" onClick={triggerSalesModal}>
+                            Book Order
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -2358,25 +2404,33 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredMovements.map((m, i) => (
-                  <tr key={i}>
-                    <td className="td-date">{m.time}</td>
-                    <td>
-                      <span className={`inv-status-badge ${m.typeBadge}`}>
-                        {m.icon} {m.type}
-                      </span>
+                {filteredMovements.length === 0 ? (
+                  <tr>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No stock movements or audit trace logs found.
                     </td>
-                    <td className="td-code">{m.ref}</td>
-                    <td>
-                      <div className="inv-item-name">{m.item}</div>
-                    </td>
-                    <td><span className="jw-batch-text">{m.batch}</span></td>
-                    <td className="td-qty-green">{m.inward}</td>
-                    <td className="td-qty-orange">{m.outward}</td>
-                    <td className="td-location-cell">{m.location}</td>
-                    <td className="td-remarks-cell">{m.remarks}</td>
                   </tr>
-                ))}
+                ) : (
+                  filteredMovements.map((m, i) => (
+                    <tr key={i}>
+                      <td className="td-date">{m.time}</td>
+                      <td>
+                        <span className={`inv-status-badge ${m.typeBadge}`}>
+                          {m.icon} {m.type}
+                        </span>
+                      </td>
+                      <td className="td-code">{m.ref}</td>
+                      <td>
+                        <div className="inv-item-name">{m.item}</div>
+                      </td>
+                      <td><span className="jw-batch-text">{m.batch}</span></td>
+                      <td className="td-qty-green">{m.inward}</td>
+                      <td className="td-qty-orange">{m.outward}</td>
+                      <td className="td-location-cell">{m.location}</td>
+                      <td className="td-remarks-cell">{m.remarks}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -3279,6 +3333,15 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
       {showSalesModal && <SalesOrderModal mode="sales" onClose={() => setShowSalesModal(false)} />}
       {showAddRmModal && <AddRawMaterialModal onClose={() => setShowAddRmModal(false)} onSave={handleSaveRmModal} />}
       {showRmInwardModal && <RawMaterialInwardModal onClose={() => setShowRmInwardModal(false)} />}
+      {editingInward && (
+        <RawMaterialInwardModal
+          editData={editingInward}
+          onClose={() => setEditingInward(null)}
+          onSaved={() => {
+            setEditingInward(null);
+          }}
+        />
+      )}
       {showIssueFactoryModal && <IssueToFactoryModal rmList={liveRmList} onClose={() => setShowIssueFactoryModal(false)} />}
       {showAddProductModal && <AddProductSkuModal onClose={() => setShowAddProductModal(false)} onSave={handleSaveProductModal} />}
       {showAddFgStockModal && (

@@ -445,5 +445,73 @@ export async function createEmployeeUser({
   };
 }
 
+/**
+ * Admin updates an existing user account's profile, role, modules, and status.
+ */
+export async function updateUserDetails(userId, { displayName, role, status, email, username, assignedModules, permissions }) {
+  if (!db || !userId) throw new Error('Firestore not initialized or missing user ID');
+
+  const updates = {
+    updatedAt: serverTimestamp()
+  };
+
+  if (displayName !== undefined) updates.displayName = displayName.trim();
+  if (role !== undefined) {
+    updates.role = role;
+    if (role === 'admin') {
+      updates.assignedModules = ERP_MODULES.map(m => m.id);
+      updates.permissions = ROLE_DEFAULT_PERMISSIONS.admin;
+    } else {
+      updates.assignedModules = Array.isArray(assignedModules) 
+        ? assignedModules 
+        : (ROLE_DEFAULT_MODULES[role] || ROLE_DEFAULT_MODULES.employee);
+      updates.permissions = permissions || ROLE_DEFAULT_PERMISSIONS[role] || ROLE_DEFAULT_PERMISSIONS.employee;
+    }
+  }
+  if (status !== undefined) updates.status = status;
+  if (email !== undefined) updates.email = email.trim().toLowerCase();
+  if (assignedModules !== undefined && role !== 'admin') updates.assignedModules = assignedModules;
+
+  const userRef = doc(db, 'users', userId);
+  await setDoc(userRef, updates, { merge: true });
+
+  await logAuditEvent({
+    category: 'SECURITY',
+    action: 'USER_ACCOUNT_UPDATED',
+    summary: `Admin updated user details for "${displayName || userId}" (Role: ${role || 'unchanged'}, Status: ${status || 'unchanged'})`,
+    targetId: email || userId,
+    details: updates
+  });
+
+  return updates;
+}
+
+/**
+ * Admin deletes a user account from Firestore.
+ */
+export async function deleteUserAccount(userId, username = null, email = null) {
+  if (!db || !userId) throw new Error('Firestore not initialized or missing user ID');
+
+  const userRef = doc(db, 'users', userId);
+  await deleteDoc(userRef);
+
+  if (username) {
+    const cleanUsername = username.trim().toLowerCase().replace(/^@+/, '');
+    try {
+      await deleteDoc(doc(db, 'usernames', cleanUsername));
+    } catch (_) {}
+  }
+
+  await logAuditEvent({
+    category: 'SECURITY',
+    action: 'USER_ACCOUNT_DELETED',
+    summary: `Admin deleted user account "${username || email || userId}"`,
+    targetId: email || userId,
+    details: { userId, username, email }
+  });
+
+  return true;
+}
+
 
 

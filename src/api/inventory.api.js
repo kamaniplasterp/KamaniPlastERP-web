@@ -532,6 +532,10 @@ export async function recordRmInward(data) {
     bagStockKg,
     looseStockKg,
     rate: Number(data.rate || 112),
+    transportationCost: Number(data.transportationCost || 0),
+    unloadingCharges: Number(data.unloadingCharges || 0),
+    materialLandedCost: Number(data.materialLandedCost !== undefined ? data.materialLandedCost : (data.rate || 112)),
+    totalCost: Number(data.totalCost || 0),
     receivedBy: data.receivedBy || 'SURESHBHAI',
     remarks: data.remarks || 'Raw material inward received',
     createdAt: serverTimestamp()
@@ -625,7 +629,7 @@ export async function recordRmInward(data) {
       desc: `${data.itemName} ^ ${data.grade} (${grnDocData.materialForm})`,
       availFactory: netInwardKg,
       looseStockKg: looseStockKg,
-      rate: Number(data.rate || 112),
+      rate: Number(data.materialLandedCost || data.rate || 112),
       reorderLevel: 1000
     });
   }
@@ -644,6 +648,65 @@ export async function recordRmInward(data) {
   });
 
   return grnRef.id;
+}
+
+/**
+ * Update an existing Raw Material Inward GRN record
+ */
+export async function updateRmInward(id, data) {
+  if (!db) throw new Error('Firestore not initialized');
+  if (!id) throw new Error('Inward record ID is required for update');
+
+  const grossWght = Number(data.grossWeight || 0);
+  const boraCount = Number(data.boraCount || data.noOfArticles || 0);
+  const articleType = data.articleType || 'BORA';
+  const unitTare = Number(data.unitTare !== undefined ? data.unitTare : (articleType === 'BORA' ? 0.200 : (articleType === 'PLASTIC CONE' ? 0.025 : (articleType === 'KHALI BAG' ? 0.120 : (articleType === 'THELI' ? 0.015 : 0)))));
+  const articleTareWeight = Number(data.articleWeight !== undefined ? data.articleWeight : (boraCount * unitTare));
+  const netInwardKg = grossWght > 0 ? Math.max(0, grossWght - articleTareWeight) : Number(data.netWeight || 0);
+
+  const looseStockKg = Number(data.looseStockKg || 0);
+  const bagCount = Number(data.bagCount || (boraCount || 0));
+  const bagStockKg = Number(data.bagStockKg || (netInwardKg > looseStockKg ? netInwardKg - looseStockKg : netInwardKg));
+
+  const updatedDocData = {
+    ...data,
+    grossWeight: grossWght,
+    noOfArticles: boraCount,
+    bagCount,
+    bagStockKg,
+    looseStockKg,
+    articleWeight: articleTareWeight,
+    varianceKg: articleTareWeight,
+    tareDeduct: articleTareWeight,
+    netWeight: netInwardKg,
+    challanWeight: Number(data.challanWeight || 0),
+    shortfallKg: Number(data.shortfallKg || 0),
+    isShortDelivery: Boolean(data.isShortDelivery),
+    rate: Number(data.rate || 0),
+    transportationCost: Number(data.transportationCost || 0),
+    unloadingCharges: Number(data.unloadingCharges || 0),
+    materialLandedCost: Number(data.materialLandedCost !== undefined ? data.materialLandedCost : (data.rate || 0)),
+    totalCost: Number(data.totalCost || 0),
+    updatedAt: serverTimestamp()
+  };
+
+  await updateDoc(doc(db, 'rmInwards', id), updatedDocData);
+
+  logAuditEvent({
+    category: 'INVENTORY',
+    action: 'RAW_MATERIAL_INWARD_UPDATED',
+    summary: `Inward GRN ${data.grnNo || id} updated for ${data.supplierName} (${data.itemName} - ${netInwardKg} KG net)`,
+    targetId: data.grnNo || id,
+    details: {
+      grnId: id,
+      grnNo: data.grnNo,
+      supplierName: data.supplierName,
+      challanNo: data.challanNo,
+      netWeight: netInwardKg
+    }
+  });
+
+  return id;
 }
 
 /**

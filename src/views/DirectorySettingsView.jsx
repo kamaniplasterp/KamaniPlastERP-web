@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { 
   subscribeUsers, 
   updateUserAccess, 
+  updateUserDetails,
+  deleteUserAccount,
   ERP_MODULES, 
   ERP_SUBMODULES,
   ROLE_DEFAULT_MODULES, 
@@ -68,6 +70,8 @@ import AddVendorModal from '../modals/AddVendorModal';
 import AddCustomerModal from '../modals/AddCustomerModal';
 import JwValueMasterModal from '../modals/JwValueMasterModal';
 import CreateUserModal from '../modals/CreateUserModal';
+import ViewUserModal from '../modals/ViewUserModal';
+import EditUserModal from '../modals/EditUserModal';
 import HeaderInfoTooltip from '../components/HeaderInfoTooltip';
 import PageHeader, { HeaderButton } from '../components/PageHeader';
 import { showAlert, showConfirm } from '../context/CustomAlertContext';
@@ -305,6 +309,8 @@ export default function DirectorySettingsView() {
   const [showAddValueModal, setShowAddValueModal] = useState(false);
   const [selectedValueToEdit, setSelectedValueToEdit] = useState(null);
   const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [viewingUser, setViewingUser] = useState(null);
+  const [editingUser, setEditingUser] = useState(null);
 
   const [newRateForm, setNewRateForm] = useState({
     party: 'GALAXY.ENTERPRISE',
@@ -666,6 +672,32 @@ export default function DirectorySettingsView() {
       } catch (err) {
         await showAlert('Failed to delete valuation standard: ' + err.message, { type: 'error' });
       }
+    }
+  };
+
+  const handleDeleteUser = async (u) => {
+    const userName = u.displayName || u.username || u.email || 'this user';
+    const confirmed = await showConfirm(
+      `Are you sure you want to delete user "${userName}"? This will revoke access and cannot be undone.`,
+      {
+        title: 'Delete User Account',
+        confirmText: 'Delete User',
+        cancelText: 'Cancel',
+        isDestructive: true
+      }
+    );
+    if (!confirmed) return;
+
+    try {
+      const userId = u.uid || u.id;
+      await deleteUserAccount(userId, u.username, u.email);
+      await showAlert(`User account "${userName}" deleted successfully!`, {
+        type: 'success',
+        title: 'User Deleted'
+      });
+    } catch (err) {
+      console.error('Failed to delete user:', err);
+      await showAlert(`Failed to delete user: ${err.message}`, { type: 'error' });
     }
   };
 
@@ -1272,7 +1304,14 @@ export default function DirectorySettingsView() {
       {(activeTab === 'vendors' || (activeTab === 'directory' && directorySubView === 'vendors')) && canAccessTab('directory') && (
         <>
           <div className="ds-cards-grid">
-            {filteredVendors.map(v => (
+            {filteredVendors.length === 0 ? (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '48px 20px', color: '#64748b', background: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                <Building size={32} style={{ color: '#94a3b8', margin: '0 auto 8px', display: 'block' }} />
+                <div style={{ fontWeight: 600, color: '#334155' }}>No vendors / job workers found</div>
+                <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>Click <strong>+ Add Job Worker</strong> above to register a new vendor.</div>
+              </div>
+            ) : (
+              filteredVendors.map(v => (
               <div key={v.id || v.name} className="ds-card">
                 <div className="ds-card-header">
                   <div className="ds-card-title-group">
@@ -1332,7 +1371,7 @@ export default function DirectorySettingsView() {
                   </div>
                 </div>
               </div>
-            ))}
+            )))}
           </div>
         </>
       )}
@@ -1789,7 +1828,14 @@ export default function DirectorySettingsView() {
       {(activeTab === 'customers' || (activeTab === 'directory' && directorySubView === 'customers')) && canAccessTab('directory') && (
         <>
           <div className="ds-cards-grid">
-            {filteredCustomers.map(c => (
+            {filteredCustomers.length === 0 ? (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '48px 20px', color: '#64748b', background: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                <Users size={32} style={{ color: '#94a3b8', margin: '0 auto 8px', display: 'block' }} />
+                <div style={{ fontWeight: 600, color: '#334155' }}>No customers or buyers found</div>
+                <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>Click <strong>+ Add Customer</strong> above to register a new customer account.</div>
+              </div>
+            ) : (
+              filteredCustomers.map(c => (
               <div key={c.id || c.name} className="ds-card">
                 <div className="ds-card-header">
                   <div className="ds-card-title-group">
@@ -1916,7 +1962,7 @@ export default function DirectorySettingsView() {
                   </div>
                 </div>
               </div>
-            ))}
+            )))}
           </div>
         </>
       )}
@@ -2122,30 +2168,101 @@ export default function DirectorySettingsView() {
                             </span>
                           </td>
                           <td style={{ textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/assign-permissions/${u.uid || u.id}`)}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '6px 14px',
-                                background: '#eff6ff',
-                                border: '1px solid #bfdbfe',
-                                borderRadius: '6px',
-                                fontSize: '0.8125rem',
-                                fontWeight: 700,
-                                color: '#1d4ed8',
-                                cursor: 'pointer',
-                                transition: 'all 0.15s'
-                              }}
-                              onMouseOver={e => { e.currentTarget.style.background = '#dbeafe'; }}
-                              onMouseOut={e => { e.currentTarget.style.background = '#eff6ff'; }}
-                              title="Configure Granular Permissions & Module Access"
-                            >
-                              <Shield size={13} style={{ color: '#2563eb' }} />
-                              Assign Permissions
-                            </button>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <button
+                                type="button"
+                                onClick={() => setViewingUser(u)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '5px 9px',
+                                  background: '#f8fafc',
+                                  border: '1px solid #cbd5e1',
+                                  borderRadius: '5px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  color: '#334155',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s'
+                                }}
+                                onMouseOver={e => { e.currentTarget.style.background = '#f1f5f9'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#f8fafc'; }}
+                                title="View User Details"
+                              >
+                                <Eye size={12} /> View
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingUser(u)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '5px 9px',
+                                  background: '#eff6ff',
+                                  border: '1px solid #bfdbfe',
+                                  borderRadius: '5px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  color: '#1d4ed8',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s'
+                                }}
+                                onMouseOver={e => { e.currentTarget.style.background = '#dbeafe'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#eff6ff'; }}
+                                title="Edit User Account"
+                              >
+                                <Edit2 size={12} /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(u)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '5px 9px',
+                                  background: '#fef2f2',
+                                  border: '1px solid #fecaca',
+                                  borderRadius: '5px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  color: '#dc2626',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s'
+                                }}
+                                onMouseOver={e => { e.currentTarget.style.background = '#fee2e2'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#fef2f2'; }}
+                                title="Delete User Account"
+                              >
+                                <Trash2 size={12} /> Delete
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/assign-permissions/${u.uid || u.id}`)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '5px 10px',
+                                  background: '#f0fdf4',
+                                  border: '1px solid #bbf7d0',
+                                  borderRadius: '5px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  color: '#15803d',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s'
+                                }}
+                                onMouseOver={e => { e.currentTarget.style.background = '#dcfce7'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#f0fdf4'; }}
+                                title="Configure Granular Permissions & Module Access"
+                              >
+                                <Shield size={12} style={{ color: '#16a34a' }} />
+                                Permissions
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -2934,6 +3051,23 @@ export default function DirectorySettingsView() {
       {showCreateUserModal && (
         <CreateUserModal
           onClose={() => setShowCreateUserModal(false)}
+        />
+      )}
+
+      {/* View User Modal */}
+      {viewingUser && (
+        <ViewUserModal
+          user={viewingUser}
+          onClose={() => setViewingUser(null)}
+        />
+      )}
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <EditUserModal
+          user={editingUser}
+          onClose={() => setEditingUser(null)}
+          onUserUpdated={() => setEditingUser(null)}
         />
       )}
 

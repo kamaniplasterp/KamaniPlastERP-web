@@ -657,52 +657,60 @@ export default function SalesDispatchView({ onOpenSalesOrder, onOpenDispatchModa
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map(row => (
-                  <tr
-                    key={row.orderNo}
-                    onClick={() => setSelectedOrderId(row.orderNo)}
-                    style={{ cursor: 'pointer' }}
-                    title={`Click to open Sales Order Detail page for ${row.orderNo}`}
-                  >
-                    <td className="td-order-num">
-                      <span className="sd-id-link">{row.orderNo}</span>
-                      <span className="sd-po-sub">{row.poRef}</span>
-                    </td>
-                    <td className="td-date">{row.date || row.orderDate || '—'}</td>
-                    <td>
-                      <div className="td-cust-name">{row.customer}</div>
-                      {row.expDate && <div className="sd-po-sub">{row.expDate}</div>}
-                    </td>
-                    <td className="td-items-col">
-                      <div className="sd-item-main">{row.itemSummary}</div>
-                      {row.moreItems && <div className="sd-items-more">{row.moreItems}</div>}
-                    </td>
-                    <td className="td-qty-bold" style={{ textAlign: 'right' }}>{row.orderedQty}</td>
-                    <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.reserved}</td>
-                    <td className="td-qty-green" style={{ textAlign: 'right' }}>{row.dispatched}</td>
-                    <td className="td-qty-orange" style={{ textAlign: 'right' }}>{row.balance}</td>
-                    <td className="td-order-val" style={{ textAlign: 'right' }}>{row.orderValue || row.totalValue || '—'}</td>
-                    <td>
-                      <span className={`sd-status-pill ${row.statusClass}`}>
-                        • {row.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="sd-action-group" onClick={e => e.stopPropagation()}>
-                        <button className="sd-btn-dispatch" onClick={openDispatchChallan}>
-                          Dispatch
-                        </button>
-                        <button
-                          className="sd-icon-action"
-                          title="View Sales Order Details"
-                          onClick={() => setSelectedOrderId(row.orderNo || row.id)}
-                        >
-                          <ChevronRight size={14} />
-                        </button>
-                      </div>
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan="11" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No sales orders found matching current filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredOrders.map(row => (
+                    <tr
+                      key={row.orderNo}
+                      onClick={() => setSelectedOrderId(row.orderNo)}
+                      style={{ cursor: 'pointer' }}
+                      title={`Click to open Sales Order Detail page for ${row.orderNo}`}
+                    >
+                      <td className="td-order-num">
+                        <span className="sd-id-link">{row.orderNo}</span>
+                        <span className="sd-po-sub">{row.poRef}</span>
+                      </td>
+                      <td className="td-date">{row.date || row.orderDate || '—'}</td>
+                      <td>
+                        <div className="td-cust-name">{row.customer}</div>
+                        {row.expDate && <div className="sd-po-sub">{row.expDate}</div>}
+                      </td>
+                      <td className="td-items-col">
+                        <div className="sd-item-main">{row.itemSummary}</div>
+                        {row.moreItems && <div className="sd-items-more">{row.moreItems}</div>}
+                      </td>
+                      <td className="td-qty-bold" style={{ textAlign: 'right' }}>{row.orderedQty}</td>
+                      <td className="td-qty-blue" style={{ textAlign: 'right' }}>{row.reserved}</td>
+                      <td className="td-qty-green" style={{ textAlign: 'right' }}>{row.dispatched}</td>
+                      <td className="td-qty-orange" style={{ textAlign: 'right' }}>{row.balance}</td>
+                      <td className="td-order-val" style={{ textAlign: 'right' }}>{row.orderValue || row.totalValue || '—'}</td>
+                      <td>
+                        <span className={`sd-status-pill ${row.statusClass}`}>
+                          • {row.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="sd-action-group" onClick={e => e.stopPropagation()}>
+                          <button className="sd-btn-dispatch" onClick={openDispatchChallan}>
+                            Dispatch
+                          </button>
+                          <button
+                            className="sd-icon-action"
+                            title="View Sales Order Details"
+                            onClick={() => setSelectedOrderId(row.orderNo || row.id)}
+                          >
+                            <ChevronRight size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -745,39 +753,47 @@ export default function SalesDispatchView({ onOpenSalesOrder, onOpenDispatchModa
                 </tr>
               </thead>
               <tbody>
-                {filteredDispatches.map(row => (
-                  <tr key={row.dispatchNo}>
-                    <td className="td-order-num">{row.dispatchNo}</td>
-                    <td className="td-date">{row.date}</td>
-                    <td>
-                      <div className="td-cust-name">{row.customer}</div>
-                      <div className="sd-po-sub">{row.orderRef} • {row.vehicleNo || row.vehicle || 'Direct Delivery'}</div>
-                    </td>
-                    <td>
-                      <div className="td-code" style={{ fontWeight: '700' }}>{row.challanNo}</div>
-                      <div className="sd-po-sub">{row.invoiceNo || row.taxInvoice || 'INV-2026-549'}</div>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className="td-qty-green" style={{ fontWeight: '700' }}>{row.dispatchedQty}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: '500' }}>{row.totalValue || row.value}</div>
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <span className="sd-status-pill pill-dispatched">
-                        • {row.status}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <div className="sd-action-group" style={{ justifyContent: 'center' }}>
-                        <button className="sd-btn-doc-dark" title="Print Delivery Challan" onClick={() => printDeliveryChallan({ ...row, ...(row.raw || {}) })}>
-                          Challan
-                        </button>
-                        <button className="sd-btn-doc" title="Print GST Tax Invoice" onClick={() => printTaxInvoice({ ...row, ...(row.raw || {}), grandTotal: row.totalValueNum, totalValue: row.totalValueNum })}>
-                          Invoice
-                        </button>
-                      </div>
+                {filteredDispatches.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No dispatch records found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredDispatches.map(row => (
+                    <tr key={row.dispatchNo}>
+                      <td className="td-order-num">{row.dispatchNo}</td>
+                      <td className="td-date">{row.date}</td>
+                      <td>
+                        <div className="td-cust-name">{row.customer}</div>
+                        <div className="sd-po-sub">{row.orderRef} • {row.vehicleNo || row.vehicle || 'Direct Delivery'}</div>
+                      </td>
+                      <td>
+                        <div className="td-code" style={{ fontWeight: '700' }}>{row.challanNo}</div>
+                        <div className="sd-po-sub">{row.invoiceNo || row.taxInvoice || 'INV-2026-549'}</div>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <div className="td-qty-green" style={{ fontWeight: '700' }}>{row.dispatchedQty}</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: '500' }}>{row.totalValue || row.value}</div>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <span className="sd-status-pill pill-dispatched">
+                          • {row.status}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <div className="sd-action-group" style={{ justifyContent: 'center' }}>
+                          <button className="sd-btn-doc-dark" title="Print Delivery Challan" onClick={() => printDeliveryChallan({ ...row, ...(row.raw || {}) })}>
+                            Challan
+                          </button>
+                          <button className="sd-btn-doc" title="Print GST Tax Invoice" onClick={() => printTaxInvoice({ ...row, ...(row.raw || {}), grandTotal: row.totalValueNum, totalValue: row.totalValueNum })}>
+                            Invoice
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

@@ -5,6 +5,7 @@ import {
   RM_GRADES,
   RM_SUPPLIERS,
   recordRmInward,
+  updateRmInward,
   subscribeRawMaterials
 } from '../api/inventory.api';
 import { ARTICLE_TARE_DEFAULTS } from '../api/jobwork.api';
@@ -33,7 +34,9 @@ export const PACKAGING_OPTIONS = [
 ];
 export const PACKAGING_TYPES = PACKAGING_OPTIONS.map(p => p.id);
 
-export default function RawMaterialInwardModal({ onClose, onSaved }) {
+export default function RawMaterialInwardModal({ onClose, onSaved, editData = null }) {
+  const isEdit = Boolean(editData && (editData.id || editData.grnNo));
+
   const [personnelList, setPersonnelList] = useState(DEFAULT_PERSONNEL);
   const [tareStandards, setTareStandards] = useState(DEFAULT_TARE_STANDARDS);
   const [liveVendors, setLiveVendors] = useState([]);
@@ -50,16 +53,16 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
   useEffect(() => {
     const unsubP = subscribePersonnel((list) => {
       setPersonnelList(list);
-      if (list?.length) setForm(f => f.receivedBy ? f : { ...f, receivedBy: list[0] });
+      if (!editData && list?.length) setForm(f => f.receivedBy ? f : { ...f, receivedBy: list[0] });
     });
     const unsubT = subscribeTareStandards(setTareStandards);
     const unsubV = subscribeVendors((vendors) => {
       setLiveVendors(vendors);
-      if (vendors?.length) setForm(f => f.supplierName ? f : { ...f, supplierName: vendors[0].name });
+      if (!editData && vendors?.length) setForm(f => f.supplierName ? f : { ...f, supplierName: vendors[0].name });
     });
     const unsubM = subscribeRawMaterials((materials) => {
       setLiveMaterials(materials);
-      if (materials?.length) setForm(f => f.itemName ? f : { ...f, itemName: materials[0].name || materials[0].code, grade: materials[0].grade || '' });
+      if (!editData && materials?.length) setForm(f => f.itemName ? f : { ...f, itemName: materials[0].name || materials[0].code, grade: materials[0].grade || '' });
     });
     return () => {
       unsubP();
@@ -67,7 +70,7 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
       unsubV();
       unsubM();
     };
-  }, []);
+  }, [editData]);
 
   const getPackagingUnitTare = (pkgType, customRate) => {
     if (customRate !== '' && customRate !== undefined && customRate !== null) {
@@ -80,27 +83,55 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
     return match.defaultTare;
   };
 
-  const [form, setForm] = useState({
-    grnNo: `GRN-${Math.floor(1000 + Math.random() * 9000)}`,
-    challanNo: `CHL-${Math.floor(1000 + Math.random() * 9000)}`,
-    date: today(),
-    supplierName: '',
-    itemName: 'PP',
-    grade: '',
-    // Change 3: 5 material attributes + Batch Number
-    materialForm: 'Granule',
-    materialColor: 'Natural / White',
-    packaging: 'Woven Bag',
-    laminationType: 'Non-Laminated',
-    batchNumber: `BATCH-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-    challanWeight: '', // Item 8: Supplier Challan Billed Net Weight (KG)
-    grossWeight: '',
-    boraCount: '',
-    looseStockKg: '0', // Change 6: Dual Stock (loose qty)
-    customTareRate: '',
-    rate: '112',
-    receivedBy: DEFAULT_PERSONNEL[0],
-    remarks: ''
+  const [form, setForm] = useState(() => {
+    if (editData) {
+      return {
+        grnNo: editData.grnNo || '',
+        challanNo: editData.challanNo || '',
+        date: editData.date || today(),
+        supplierName: editData.supplierName || '',
+        itemName: editData.itemName || 'PP',
+        grade: editData.grade || '',
+        materialForm: editData.materialForm || 'Granule',
+        materialColor: editData.materialColor || 'Natural / White',
+        packaging: editData.packaging || 'Woven Bag',
+        laminationType: editData.laminationType || (editData.isLaminated ? 'Laminated' : 'Non-Laminated'),
+        batchNumber: editData.batchNumber || '',
+        challanWeight: editData.challanWeight !== undefined && editData.challanWeight !== '' ? String(editData.challanWeight) : '',
+        grossWeight: editData.grossWeight !== undefined && editData.grossWeight !== '' ? String(editData.grossWeight) : '',
+        boraCount: editData.boraCount !== undefined && editData.boraCount !== '' ? String(editData.boraCount) : (editData.noOfArticles !== undefined && editData.noOfArticles !== '' ? String(editData.noOfArticles) : ''),
+        looseStockKg: editData.looseStockKg !== undefined && editData.looseStockKg !== '' ? String(editData.looseStockKg) : '0',
+        customTareRate: editData.customTareRate !== undefined ? String(editData.customTareRate) : '',
+        rate: editData.rate !== undefined && editData.rate !== '' ? String(editData.rate) : '112',
+        transportationCost: editData.transportationCost !== undefined && editData.transportationCost !== '' ? String(editData.transportationCost) : '',
+        unloadingCharges: editData.unloadingCharges !== undefined && editData.unloadingCharges !== '' ? String(editData.unloadingCharges) : '',
+        receivedBy: editData.receivedBy || DEFAULT_PERSONNEL[0],
+        remarks: editData.remarks || ''
+      };
+    }
+    return {
+      grnNo: `GRN-${Math.floor(1000 + Math.random() * 9000)}`,
+      challanNo: `CHL-${Math.floor(1000 + Math.random() * 9000)}`,
+      date: today(),
+      supplierName: '',
+      itemName: 'PP',
+      grade: '',
+      materialForm: 'Granule',
+      materialColor: 'Natural / White',
+      packaging: 'Woven Bag',
+      laminationType: 'Non-Laminated',
+      batchNumber: `BATCH-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+      challanWeight: '',
+      grossWeight: '',
+      boraCount: '',
+      looseStockKg: '0',
+      customTareRate: '',
+      rate: '112',
+      transportationCost: '',
+      unloadingCharges: '',
+      receivedBy: DEFAULT_PERSONNEL[0],
+      remarks: ''
+    };
   });
 
   const set = (key, val) => setForm(f => ({ ...f, [key]: val }));
@@ -117,7 +148,16 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
   const articleTareWeight = Math.round(boraCount * unitTare * 100) / 100;
   const netInwardKg = grossWght > 0 ? Math.max(0, grossWght - articleTareWeight) : 0;
   const bagStockKg = Math.max(0, netInwardKg - looseKg);
-  const totalValuation = Math.round(netInwardKg * (Number(form.rate) || 0));
+
+  // Material Landed Cost calculations (from user formula: (netWeight * purchaseRate + transCost + unloadCharges) / netWeight)
+  const purchaseRate = Number(form.rate) || 0;
+  const transCost = Number(form.transportationCost) || 0;
+  const unloadCharge = Number(form.unloadingCharges) || 0;
+  const totalLandedValuation = Math.round((netInwardKg * purchaseRate) + transCost + unloadCharge);
+  const totalValuation = totalLandedValuation;
+  const materialLandedCost = netInwardKg > 0
+    ? Math.round((totalLandedValuation / netInwardKg) * 100) / 100
+    : purchaseRate;
 
   // Item 8: Short Delivery calculation (Challan vs Scale Net Weight)
   const challanNetKg = Number(form.challanWeight || 0);
@@ -138,7 +178,7 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
     }
 
     try {
-      await recordRmInward({
+      const inwardPayload = {
         grnNo: form.grnNo,
         challanNo: form.challanNo,
         date: form.date,
@@ -165,20 +205,34 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
         articleType: form.packaging,
         articleWeight: articleTareWeight,
         netWeight: netInwardKg,
-        rate: Number(form.rate || 0),
+        rate: purchaseRate,
+        transportationCost: transCost,
+        unloadingCharges: unloadCharge,
+        materialLandedCost,
+        totalCost: totalLandedValuation,
         receivedBy: form.receivedBy,
         remarks: form.remarks
-      });
+      };
 
-      await showAlert(`Raw Material Inward GRN ${form.grnNo} recorded successfully!\n• Net Inward: ${netInwardKg.toLocaleString()} KG\n• Bags: ${boraCount} bags (${bagStockKg.toLocaleString()} KG)\n• Loose: ${looseKg.toLocaleString()} KG${isShortDelivery ? `\n⚠️ SHORT DELIVERY RECORDED: Shortfall ${Math.abs(shortfallKg).toFixed(1)} KG vs Challan` : ''}\n✓ QC Check auto-scheduled with 24-hr deadline.`, {
-        type: 'success',
-        title: 'GRN Inward Recorded'
-      });
+      if (isEdit && editData?.id) {
+        await updateRmInward(editData.id, inwardPayload);
+        await showAlert(`Raw Material Inward GRN ${form.grnNo} updated successfully!`, {
+          type: 'success',
+          title: 'GRN Updated'
+        });
+      } else {
+        await recordRmInward(inwardPayload);
+        await showAlert(`Raw Material Inward GRN ${form.grnNo} recorded successfully!\n• Net Inward: ${netInwardKg.toLocaleString()} KG\n• Bags: ${boraCount} bags (${bagStockKg.toLocaleString()} KG)\n• Loose: ${looseKg.toLocaleString()} KG${isShortDelivery ? `\n⚠️ SHORT DELIVERY RECORDED: Shortfall ${Math.abs(shortfallKg).toFixed(1)} KG vs Challan` : ''}\n✓ QC Check auto-scheduled with 24-hr deadline.`, {
+          type: 'success',
+          title: 'GRN Inward Recorded'
+        });
+      }
+
       if (onSaved) onSaved();
       onClose();
     } catch (err) {
       console.error('Error saving RM Inward:', err);
-      await showAlert(`Error recording RM Inward: ${err.message}`, { type: 'error' });
+      await showAlert(`Error saving RM Inward: ${err.message}`, { type: 'error' });
     }
   };
 
@@ -192,9 +246,13 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
               <Package size={18} />
             </div>
             <div>
-              <h2 className="modal-title">Raw Material Inward / Purchase Receipt (GRN)</h2>
+              <h2 className="modal-title">
+                {isEdit ? `Edit Raw Material Inward (GRN)` : 'Raw Material Inward / Purchase Receipt (GRN)'}
+              </h2>
               <p className="modal-subtitle">
-                Record raw polymer receipts with weighbridge gross tare deductions from Excel Raw Material Inward.
+                {isEdit 
+                  ? `Update existing inward receipt details for ${form.grnNo}.` 
+                  : 'Record raw polymer receipts with weighbridge gross tare deductions from Excel Raw Material Inward.'}
               </p>
             </div>
           </div>
@@ -326,11 +384,11 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
               required
             />
             {/* Radio button under packaging type for Laminated or Non-Laminated */}
-            <div 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '12px', 
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
                 marginTop: '6px',
                 padding: '4px 8px',
                 background: '#f8fafc',
@@ -553,12 +611,53 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
               <label className="mform-label">Purchase Rate (₹ / KG)</label>
               <input
                 type="number"
-                step="0.1"
+                step="0.01"
+                min="0"
                 className="mform-input"
                 value={form.rate}
                 onChange={e => set('rate', e.target.value)}
               />
             </div>
+            <div className="mform-field">
+              <label className="mform-label">Transportation Cost (₹)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="e.g. 50000"
+                className="mform-input"
+                value={form.transportationCost}
+                onChange={e => set('transportationCost', e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="mform-row mform-col-2" style={{ marginTop: '8px' }}>
+            <div className="mform-field">
+              <label className="mform-label">Unloading Charge (₹)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="e.g. 50000"
+                className="mform-input"
+                value={form.unloadingCharges}
+                onChange={e => set('unloadingCharges', e.target.value)}
+              />
+            </div>
+            <div className="mform-field">
+              <label className="mform-label">Material Landed Cost (₹ / KG)</label>
+              <input
+                type="text"
+                className="mform-input"
+                value={materialLandedCost > 0 ? `${materialLandedCost}` : ''}
+                readOnly
+                style={{ background: '#f1f5f9', color: '#0f172a', fontWeight: 'bold' }}
+              />
+            </div>
+          </div>
+
+          <div className="mform-row mform-col-2" style={{ marginTop: '8px' }}>
             <div className="mform-field">
               <label className="mform-label">Received By</label>
               <SearchableSelect
@@ -569,17 +668,16 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
                 searchPlaceholder="Search supervisor..."
               />
             </div>
-          </div>
-
-          <div className="mform-field" style={{ marginTop: '8px' }}>
-            <label className="mform-label">Remarks</label>
-            <input
-              type="text"
-              className="mform-input"
-              placeholder="e.g. Unloaded into Silo A, quality test passed"
-              value={form.remarks}
-              onChange={e => set('remarks', e.target.value)}
-            />
+            <div className="mform-field">
+              <label className="mform-label">Remarks</label>
+              <input
+                type="text"
+                className="mform-input"
+                placeholder="e.g. Unloaded into Silo A, quality test passed"
+                value={form.remarks}
+                onChange={e => set('remarks', e.target.value)}
+              />
+            </div>
           </div>
 
           {/* Footer */}
@@ -588,7 +686,7 @@ export default function RawMaterialInwardModal({ onClose, onSaved }) {
               Cancel
             </button>
             <button type="submit" className="mfooter-btn confirm" style={{ background: '#16a34a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <CheckCircle2 size={16} /> Record Inward (GRN)
+              <CheckCircle2 size={16} /> {isEdit ? 'Save Changes' : 'Record Inward (GRN)'}
             </button>
           </div>
         </form>

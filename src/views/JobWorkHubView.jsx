@@ -1238,7 +1238,14 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredData.map(row => (
+                {filteredData.length === 0 ? (
+                  <tr>
+                    <td colSpan={showAuditColumns ? 10 : 8} style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No Job Work challans found matching current filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredData.map(row => (
                   <tr
                     key={row.id}
                     onClick={() => setSelectedJwId(row.id)}
@@ -1397,7 +1404,7 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                       </div>
                     </td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
@@ -1424,7 +1431,14 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                 </tr>
               </thead>
               <tbody>
-                {allJobWorkData.map((row, idx) => (
+                {allJobWorkData.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No Job Work records found in database.
+                    </td>
+                  </tr>
+                ) : (
+                  allJobWorkData.map((row, idx) => (
                   <tr key={idx}>
                     <td className="td-date">{row.date}</td>
                     <td className="td-jw-num" style={{ fontWeight: 'bold' }}>{row.challan}</td>
@@ -1483,7 +1497,7 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                       </div>
                     </td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
@@ -1669,7 +1683,14 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                 </tr>
               </thead>
               <tbody>
-                {statementOrders.map((ord, i) => (
+                {statementOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan="13" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                      No statement transactions found for selected party and date range.
+                    </td>
+                  </tr>
+                ) : (
+                  statementOrders.map((ord, i) => (
                   <tr key={i}>
                     <td className="td-jw-num">{ord.challan}</td>
                     <td className="td-date">{ord.date}</td>
@@ -1687,7 +1708,7 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                     <td className="td-qty">₹{ord.ratePerKg}</td>
                     <td className="td-charges">₹{(ord.receivedQty * ord.ratePerKg).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
@@ -1700,7 +1721,12 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
           <div className="jw-ledger-section">
             {/* Vendor Grouped Cards & Tables */}
             <div className="jw-vendor-groups">
-              {computedVendorGroups.map((vg, idx) => (
+              {computedVendorGroups.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b', background: '#f8fafc', borderRadius: '10px', border: '1px dashed #cbd5e1' }}>
+                  No outside processor materials found.
+                </div>
+              ) : (
+                computedVendorGroups.map((vg, idx) => (
                 <div key={idx} className="jw-vendor-card">
                   <div className="jw-vcard-header">
                     <div className="jw-vcard-left">
@@ -1782,7 +1808,7 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                     </table>
                   </div>
                 </div>
-              ))}
+              )))}
             </div>
           </div>
         </div>
@@ -1812,26 +1838,34 @@ export default function JobWorkHubView({ onOpenNewJobWork }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {computedVendorPerformance.map((vp, vpi) => (
-                      <tr key={vpi}>
-                        <td className="td-party">
-                          <div>{vp.vendor}</div>
-                          <span className="jw-challan-sub">{vp.city}</span>
+                    {computedVendorPerformance.length === 0 ? (
+                      <tr>
+                        <td colSpan="9" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                          No vendor wastage and yield performance data available.
                         </td>
-                        <td className="td-material-col">{vp.spec}</td>
-                        <td className="td-qty td-qty-right">{vp.sent}</td>
-                        <td className="td-qty td-qty-right">{vp.recd}</td>
-                        <td className="td-wastage td-qty-right jw-text-red">{vp.actualWastageKg}</td>
-                        <td className="td-qty td-qty-right">{vp.allowedWastagePct}</td>
-                        <td className="td-qty td-qty-right">
-                          <span className="badge-green-sm">{vp.actualWastagePct}</span>
-                        </td>
-                        <td className="td-status">
-                          <span className="jw-status-pill pill-completed">✓ {vp.rating}</span>
-                        </td>
-                        <td className="td-charges td-qty-right">{vp.charges}</td>
                       </tr>
-                    ))}
+                    ) : (
+                      computedVendorPerformance.map((vp, vpi) => (
+                        <tr key={vpi}>
+                          <td className="td-party">
+                            <div>{vp.vendor}</div>
+                            <span className="jw-challan-sub">{vp.city}</span>
+                          </td>
+                          <td className="td-material-col">{vp.spec}</td>
+                          <td className="td-qty td-qty-right">{vp.sent}</td>
+                          <td className="td-qty td-qty-right">{vp.recd}</td>
+                          <td className="td-wastage td-qty-right jw-text-red">{vp.actualWastageKg}</td>
+                          <td className="td-qty td-qty-right">{vp.allowedWastagePct}</td>
+                          <td className="td-qty td-qty-right">
+                            <span className="badge-green-sm">{vp.actualWastagePct}</span>
+                          </td>
+                          <td className="td-status">
+                            <span className="jw-status-pill pill-completed">✓ {vp.rating}</span>
+                          </td>
+                          <td className="td-charges td-qty-right">{vp.charges}</td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

@@ -1412,7 +1412,14 @@ export default function ProcessMastersView() {
                             </tr>
                           </thead>
                           <tbody>
-                            {paginatedItems.map((row, idx) => (
+                            {paginatedItems.length === 0 ? (
+                              <tr>
+                                <td colSpan="12" style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                                  No product combinations found matching current filter.
+                                </td>
+                              </tr>
+                            ) : (
+                              paginatedItems.map((row, idx) => (
                               <tr key={row.skuCode} style={{ background: selectedCombos.has(row.skuCode) ? 'rgba(37, 99, 235, 0.04)' : undefined }}>
                                 <td style={{ textAlign: 'center' }}>
                                   <input
@@ -1530,7 +1537,7 @@ export default function ProcessMastersView() {
                                   </button>
                                 </td>
                               </tr>
-                            ))}
+                            )))}
                           </tbody>
                         </table>
                       </div>
