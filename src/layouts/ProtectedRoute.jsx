@@ -12,10 +12,10 @@ const MODULE_ROUTES = {
 };
 
 export const ProtectedRoute = ({ children, module }) => {
-  const { user, loading, hasAccess, allowedModules, userRole } = useAuth();
+  const { user, userProfile, loading, hasAccess, allowedModules, userRole } = useAuth();
   const navigate = useNavigate();
 
-  if (loading) {
+  if (loading || (user && !userProfile)) {
     return (
       <div className="flex-center min-vh-100 bg-slate-900 text-white">
         <div className="spinner-loader"></div>

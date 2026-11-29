@@ -64,20 +64,34 @@ export const AuthProvider = ({ children }) => {
     }
 
     let unsubUserDoc = null;
+    let authTimeout = null;
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (unsubUserDoc) {
         unsubUserDoc();
         unsubUserDoc = null;
       }
+      if (authTimeout) {
+        clearTimeout(authTimeout);
+        authTimeout = null;
+      }
 
       if (currentUser && !currentUser.isAnonymous) {
         setUser(currentUser);
+
+        // Fallback timer so UI never hangs indefinitely if Firestore is slow or offline
+        authTimeout = setTimeout(() => {
+          setLoading(false);
+        }, 3000);
 
         // Real-time listener for user's assigned role and modules in Firestore
         if (db) {
           const userDocRef = doc(db, 'users', currentUser.uid);
           unsubUserDoc = onSnapshot(userDocRef, (snap) => {
+            if (authTimeout) {
+              clearTimeout(authTimeout);
+              authTimeout = null;
+            }
             const data = snap.exists() ? snap.data() : {};
             const userEmail = (currentUser.email || '').toLowerCase().trim();
             const isMaster = isMasterAdminEmail(userEmail);
@@ -116,11 +130,13 @@ export const AuthProvider = ({ children }) => {
                 setUser(null);
                 setUserProfile(null);
                 setError('Your account has been deactivated. Please contact your system administrator.');
+                setLoading(false);
               });
               return;
             }
 
             setUserProfile(profile);
+            setLoading(false);
 
             // If first time sign-in and document did not exist in Firestore, initialize baseline record
             if (!snap.exists()) {
@@ -138,13 +154,33 @@ export const AuthProvider = ({ children }) => {
             }
           }, (err) => {
             console.error('Error listening to user profile doc:', err);
+            if (authTimeout) {
+              clearTimeout(authTimeout);
+              authTimeout = null;
+            }
+            const userEmail = (currentUser.email || '').toLowerCase().trim();
+            const isMaster = isMasterAdminEmail(userEmail);
+            const role = isMaster ? 'admin' : 'employee';
+            setUserProfile({
+              uid: currentUser.uid,
+              email: userEmail,
+              username: userEmail.split('@')[0],
+              displayName: currentUser.displayName || 'Staff User',
+              role: role,
+              assignedModules: role === 'admin' ? ERP_MODULES.map(m => m.id) : (ROLE_DEFAULT_MODULES[role] || []),
+              permissions: role === 'admin' ? ROLE_DEFAULT_PERMISSIONS.admin : ROLE_DEFAULT_PERMISSIONS.employee,
+              status: 'ACTIVE'
+            });
+            setLoading(false);
           });
+        } else {
+          setLoading(false);
         }
       } else {
         setUser(null);
         setUserProfile(null);
+        setLoading(false);
       }
-      setLoading(false);
     }, (err) => {
       console.error("Auth state change error:", err);
       setError(err.message);
@@ -154,6 +190,7 @@ export const AuthProvider = ({ children }) => {
     return () => {
       unsubscribe();
       if (unsubUserDoc) unsubUserDoc();
+      if (authTimeout) clearTimeout(authTimeout);
     };
   }, []);
 
@@ -362,14 +399,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Authoritative RBAC Properties
-  const userRole = userProfile?.role || 'employee';
-  const isAdmin = userRole === 'admin';
+  const isMaster = isMasterAdminEmail(user?.email);
+  const userRole = userProfile?.role || (isMaster ? 'admin' : 'employee');
+  const isAdmin = userRole === 'admin' || isMaster;
   const assignedModules = Array.isArray(userProfile?.assignedModules)
     ? userProfile.assignedModules
-    : (ROLE_DEFAULT_MODULES[userRole] || ROLE_DEFAULT_MODULES.employee);
+    : (isAdmin ? ERP_MODULES.map(m => m.id) : (ROLE_DEFAULT_MODULES[userRole] || ROLE_DEFAULT_MODULES.employee));
 
   // Granular Sub-Module Permissions check
   const can = (subModuleId, action = 'read') => {
+    if (isAdmin) return true;
     return checkPermission(userProfile, subModuleId, action);
   };
 
@@ -396,6 +435,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    currentUser: user,
     userProfile,
     userRole,
     isAdmin,

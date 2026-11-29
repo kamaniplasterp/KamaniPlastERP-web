@@ -13,8 +13,8 @@ import ProcessMasters from './pages/ProcessMasters';
 import AssignPermissions from './pages/AssignPermissions';
 
 function DefaultRouteRedirect() {
-  const { user, loading, defaultRoute } = useAuth();
-  if (loading) {
+  const { user, userProfile, loading, defaultRoute } = useAuth();
+  if (loading || (user && !userProfile)) {
     return (
       <div className="flex-center min-vh-100 bg-slate-900 text-white">
         <div className="spinner-loader"></div>
