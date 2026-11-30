@@ -133,10 +133,11 @@
 }
 
 .header-search-btn.has-search-query {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-weight: 600;
+  border-color: #1e3a8a !important;
+  background: #1e40af !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .header-search-badge {
@@ -291,92 +292,130 @@
 }
 
 .header-btn-secondary {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  font-weight: 500;
+  background: #2563eb;
+  border: 1px solid #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.16);
+  opacity: 1 !important;
 }
 
 .header-btn-secondary:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  background: #1d4ed8;
+  border-color: #1e40af;
+  color: #ffffff;
 }
 
 .header-btn-secondary.active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #1e40af;
+  border-color: #1e3a8a;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-/* Export CSV button - Soft emerald styling */
+.header-btn-secondary svg,
+.header-btn-secondary .header-btn-icon {
+  color: #ffffff !important;
+}
+
+/* Export CSV button - Solid Emerald Green (100% opacity) */
 button.header-btn[title*="Export"],
 button.header-btn[aria-label*="Export"] {
-  background: #ecfdf5 !important;
-  border: 1px solid #a7f3d0 !important;
-  color: #047857 !important;
+  background: #059669 !important;
+  border: 1px solid #047857 !important;
+  color: #ffffff !important;
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.16);
+  opacity: 1 !important;
 }
 button.header-btn[title*="Export"]:hover,
 button.header-btn[aria-label*="Export"]:hover {
-  background: #d1fae5 !important;
-  border-color: #6ee7b7 !important;
-  color: #065f46 !important;
+  background: #047857 !important;
+  border-color: #065f46 !important;
+  color: #ffffff !important;
+}
+button.header-btn[title*="Export"] svg,
+button.header-btn[aria-label*="Export"] svg {
+  color: #ffffff !important;
 }
 
-/* Stats button - Soft purple styling */
+/* Stats button - Solid Blue (100% opacity) */
 button.header-btn[title*="Stats"],
 button.header-btn[aria-label*="Stats"] {
-  background: #f5f3ff !important;
-  border: 1px solid #ddd6fe !important;
-  color: #6d28d9 !important;
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.16);
+  opacity: 1 !important;
 }
 button.header-btn[title*="Stats"]:hover,
 button.header-btn[aria-label*="Stats"]:hover {
-  background: #ede9fe !important;
-  border-color: #c4b5fd !important;
-  color: #5b21b6 !important;
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+  color: #ffffff !important;
 }
 button.header-btn[title*="Stats"].active,
 button.header-btn[aria-label*="Stats"].active {
-  background: #7c3aed !important;
-  border-color: #7c3aed !important;
+  background: #1e40af !important;
+  border-color: #1e3a8a !important;
   color: #ffffff !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
-button.header-btn[title*="Stats"].active svg,
-button.header-btn[aria-label*="Stats"].active svg {
+button.header-btn[title*="Stats"] svg,
+button.header-btn[aria-label*="Stats"] svg {
   color: #ffffff !important;
 }
 
-/* Header search button */
+/* Header search button - Solid Blue (100% opacity) */
 .header-search-btn {
-  background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #475569 !important;
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.16);
+  opacity: 1 !important;
 }
 .header-search-btn:hover {
-  background: #eff6ff !important;
-  border-color: #93c5fd !important;
-  color: #1d4ed8 !important;
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+  color: #ffffff !important;
+}
+.header-search-btn.active,
+.header-search-btn.has-search-query {
+  background: #1e40af !important;
+  border-color: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.header-search-btn svg,
+.header-search-btn .header-btn-icon {
+  color: #ffffff !important;
 }
 
-/* Advanced filter trigger button */
+/* Advanced filter trigger button - Solid Blue (100% opacity) */
 .adv-filter-trigger {
-  background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #475569 !important;
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.16);
+  opacity: 1 !important;
 }
 .adv-filter-trigger:hover {
-  background: #eff6ff !important;
-  border-color: #93c5fd !important;
-  color: #1d4ed8 !important;
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+  color: #ffffff !important;
 }
-.adv-filter-trigger.active {
-  background: #ede9fe !important;
-  border-color: #a78bfa !important;
-  color: #5b21b6 !important;
+.adv-filter-trigger.active,
+.adv-filter-trigger.has-active {
+  background: #1e40af !important;
+  border-color: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.adv-filter-trigger svg,
+.adv-filter-trigger .adv-filter-icon {
+  color: #ffffff !important;
 }
 
 .header-btn-badge {

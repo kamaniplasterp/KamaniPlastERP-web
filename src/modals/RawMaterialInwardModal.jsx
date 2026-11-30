@@ -41,12 +41,42 @@ export default function RawMaterialInwardModal({ onClose, onSaved, editData = nu
   const [tareStandards, setTareStandards] = useState(DEFAULT_TARE_STANDARDS);
   const [liveVendors, setLiveVendors] = useState([]);
   const [liveMaterials, setLiveMaterials] = useState([]);
-  const [granualGradeOptions, setGranualGradeOptions] = useState(RM_GRADES);
+  const [granualGradeOptions, setGranualGradeOptions] = useState(() => {
+    try {
+      const saved = localStorage.getItem('erp_granual_grades');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    return RM_GRADES;
+  });
 
   const handleGradeChange = (val) => {
     set('grade', val);
-    if (val && !granualGradeOptions.includes(val)) {
-      setGranualGradeOptions(prev => [...prev, val]);
+    if (val) {
+      setGranualGradeOptions(prev => {
+        const exists = prev.some(g => (typeof g === 'object' ? (g.value || g.label) : g) === val);
+        if (exists) return prev;
+        const updated = [...prev, val];
+        try {
+          localStorage.setItem('erp_granual_grades', JSON.stringify(updated));
+        } catch (_) {}
+        return updated;
+      });
+    }
+  };
+
+  const handleDeleteGrade = (gradeToDelete) => {
+    setGranualGradeOptions(prev => {
+      const updated = prev.filter(g => (typeof g === 'object' ? (g.value || g.label) : g) !== gradeToDelete);
+      try {
+        localStorage.setItem('erp_granual_grades', JSON.stringify(updated));
+      } catch (_) {}
+      return updated;
+    });
+    if (form.grade === gradeToDelete) {
+      set('grade', '');
     }
   };
 
@@ -344,6 +374,7 @@ export default function RawMaterialInwardModal({ onClose, onSaved, editData = nu
                 placeholder="-- Select or Add Grade --"
                 searchPlaceholder="Search or type new grade..."
                 allowCustom={true}
+                onDeleteOption={handleDeleteGrade}
               />
             </div>
           </div>

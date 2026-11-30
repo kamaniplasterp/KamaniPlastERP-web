@@ -183,6 +183,7 @@
   gap: 8px;
   color: #1e293b;
   transition: background-color 0.1s ease;
+  position: relative;
 }
 
 .searchable-select-option:hover,
@@ -201,6 +202,8 @@
   flex-direction: column;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
 }
 
 .searchable-select-option-label {
@@ -213,6 +216,39 @@
   font-size: 0.72rem;
   color: #64748b;
   margin-top: 1px;
+}
+
+.searchable-select-option-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.searchable-select-delete-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+/* Show small cross mark on hover of that option */
+.searchable-select-option:hover .searchable-select-delete-btn,
+.searchable-select-option.is-highlighted .searchable-select-delete-btn {
+  display: inline-flex;
+}
+
+.searchable-select-delete-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 .searchable-select-check-icon {

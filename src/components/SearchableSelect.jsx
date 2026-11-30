@@ -16,6 +16,7 @@ export default function SearchableSelect({
   required = false,
   allowCustom = false,
   clearable = false,
+  onDeleteOption = null,
   className = '',
   style = {},
   name = '',
@@ -250,7 +251,23 @@ export default function SearchableSelect({
                         <span className="searchable-select-option-sublabel">{opt.sublabel}</span>
                       )}
                     </div>
-                    {isSelected && <Check size={14} className="searchable-select-check-icon" />}
+                    <div className="searchable-select-option-end">
+                      {isSelected && <Check size={14} className="searchable-select-check-icon" />}
+                      {onDeleteOption && (
+                        <button
+                          type="button"
+                          className="searchable-select-delete-btn"
+                          title={`Delete "${opt.label}"`}
+                          aria-label={`Delete option ${opt.label}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteOption(opt.value, opt);
+                          }}
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })
@@ -287,7 +304,7 @@ export default function SearchableSelect({
                     setIsAddingCustom(true);
                   }}
                 >
-                  <Plus size={13} /> + Add new option
+                  <Plus size={13} /> Add new option
                 </button>
               ) : (
                 <div

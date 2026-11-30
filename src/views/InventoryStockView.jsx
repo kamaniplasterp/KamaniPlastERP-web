@@ -1200,7 +1200,7 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
               icon={Package}
               label="Pack Loose Stock"
               onClick={() => handleOpenPackModal(combinedLooseMaterials[0])}
-              style={{ color: '#16a34a', borderColor: '#bbf7d0', background: '#f0fdf4' }}
+              style={{ backgroundColor: '#16a34a', color: '#ffffff', borderColor: '#16a34a', fontWeight: '600', boxShadow: '0 1px 3px rgba(22, 163, 74, 0.25)' }}
               title="Pack loose stock weight into standard bags"
             />
           )}
@@ -1294,45 +1294,6 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
         filterProps={invFilterProps}
         actions={renderInvActions()}
       />
-
-      {/* ── Inventory Hub Module Switcher Tabs ── */}
-      <div className="erp-subnav-pills" style={{ marginBottom: 16 }}>
-        <button
-          className={`erp-subnav-pill ${activeTab === 'rm' ? 'active' : ''}`}
-          onClick={() => setActiveTab('rm')}
-        >
-          <Package size={13} />
-          <span>Raw Materials &amp; GRN</span>
-        </button>
-        <button
-          className={`erp-subnav-pill ${activeTab === 'fg' ? 'active' : ''}`}
-          onClick={() => setActiveTab('fg')}
-        >
-          <Boxes size={13} />
-          <span>Finished Goods (FG)</span>
-        </button>
-        <button
-          className={`erp-subnav-pill ${activeTab === 'bags' ? 'active' : ''}`}
-          onClick={() => setActiveTab('bags')}
-        >
-          <Layers size={13} />
-          <span>Bags &amp; Dual Stock</span>
-        </button>
-        <button
-          className={`erp-subnav-pill ${activeTab === 'movements' || activeTab === 'traceability' ? 'active' : ''}`}
-          onClick={() => setActiveTab('movements')}
-        >
-          <History size={13} />
-          <span>Stock Movements &amp; Trace</span>
-        </button>
-        <button
-          className={`erp-subnav-pill ${activeTab === 'qc' ? 'active' : ''}`}
-          onClick={() => setActiveTab('qc')}
-        >
-          <ShieldCheck size={13} />
-          <span>QC Inspection Register</span>
-        </button>
-      </div>
 
       {/* ── Access Denied Banner if Tab Not Permitted ── */}
       {!canAccessTab(activeTab) && (
