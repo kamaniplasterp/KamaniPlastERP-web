@@ -2129,22 +2129,22 @@ export default function DirectorySettingsView() {
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
+                                  justifyContent: 'center',
+                                  width: '30px',
+                                  height: '30px',
                                   background: '#f8fafc',
                                   border: '1px solid #cbd5e1',
-                                  borderRadius: '5px',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
+                                  borderRadius: '6px',
                                   color: '#334155',
                                   cursor: 'pointer',
                                   transition: 'all 0.15s'
                                 }}
-                                onMouseOver={e => { e.currentTarget.style.background = '#f1f5f9'; }}
-                                onMouseOut={e => { e.currentTarget.style.background = '#f8fafc'; }}
-                                title="View User Details"
+                                onMouseOver={e => { e.currentTarget.style.background = '#f1f5f9'; e.currentTarget.style.borderColor = '#94a3b8'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
+                                title="View User"
+                                aria-label="View User"
                               >
-                                <Eye size={12} /> View
+                                <Eye size={14} />
                               </button>
                               <button
                                 type="button"
@@ -2152,22 +2152,22 @@ export default function DirectorySettingsView() {
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
+                                  justifyContent: 'center',
+                                  width: '30px',
+                                  height: '30px',
                                   background: '#eff6ff',
                                   border: '1px solid #bfdbfe',
-                                  borderRadius: '5px',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
+                                  borderRadius: '6px',
                                   color: '#1d4ed8',
                                   cursor: 'pointer',
                                   transition: 'all 0.15s'
                                 }}
-                                onMouseOver={e => { e.currentTarget.style.background = '#dbeafe'; }}
-                                onMouseOut={e => { e.currentTarget.style.background = '#eff6ff'; }}
-                                title="Edit User Account"
+                                onMouseOver={e => { e.currentTarget.style.background = '#dbeafe'; e.currentTarget.style.borderColor = '#93c5fd'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#eff6ff'; e.currentTarget.style.borderColor = '#bfdbfe'; }}
+                                title="Edit User"
+                                aria-label="Edit User"
                               >
-                                <Edit2 size={12} /> Edit
+                                <Edit2 size={14} />
                               </button>
                               <button
                                 type="button"
@@ -2175,22 +2175,22 @@ export default function DirectorySettingsView() {
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
+                                  justifyContent: 'center',
+                                  width: '30px',
+                                  height: '30px',
                                   background: '#fef2f2',
                                   border: '1px solid #fecaca',
-                                  borderRadius: '5px',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
+                                  borderRadius: '6px',
                                   color: '#dc2626',
                                   cursor: 'pointer',
                                   transition: 'all 0.15s'
                                 }}
-                                onMouseOver={e => { e.currentTarget.style.background = '#fee2e2'; }}
-                                onMouseOut={e => { e.currentTarget.style.background = '#fef2f2'; }}
-                                title="Delete User Account"
+                                onMouseOver={e => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.borderColor = '#fca5a5'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#fef2f2'; e.currentTarget.style.borderColor = '#fecaca'; }}
+                                title="Delete User"
+                                aria-label="Delete User"
                               >
-                                <Trash2 size={12} /> Delete
+                                <Trash2 size={14} />
                               </button>
                               <button
                                 type="button"
@@ -2198,23 +2198,22 @@ export default function DirectorySettingsView() {
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 10px',
+                                  justifyContent: 'center',
+                                  width: '30px',
+                                  height: '30px',
                                   background: '#f0fdf4',
                                   border: '1px solid #bbf7d0',
-                                  borderRadius: '5px',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
+                                  borderRadius: '6px',
                                   color: '#15803d',
                                   cursor: 'pointer',
                                   transition: 'all 0.15s'
                                 }}
-                                onMouseOver={e => { e.currentTarget.style.background = '#dcfce7'; }}
-                                onMouseOut={e => { e.currentTarget.style.background = '#f0fdf4'; }}
-                                title="Configure Granular Permissions & Module Access"
+                                onMouseOver={e => { e.currentTarget.style.background = '#dcfce7'; e.currentTarget.style.borderColor = '#86efac'; }}
+                                onMouseOut={e => { e.currentTarget.style.background = '#f0fdf4'; e.currentTarget.style.borderColor = '#bbf7d0'; }}
+                                title="Permissions"
+                                aria-label="Permissions"
                               >
-                                <Shield size={12} style={{ color: '#16a34a' }} />
-                                Permissions
+                                <Shield size={14} style={{ color: '#16a34a' }} />
                               </button>
                             </div>
                           </td>

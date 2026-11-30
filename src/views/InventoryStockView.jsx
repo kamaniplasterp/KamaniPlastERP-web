@@ -1273,13 +1273,27 @@ function InventoryStockView({ onOpenJobWork, onOpenSalesOrder }) {
       : (matchQc?.result === 'PASS' || matchQc?.status === 'APPROVED' ? 'ACCEPTED' : (matchQc?.result === 'FAIL' || matchQc?.status === 'REJECTED' ? 'REJECTED' : 'PENDING'));
 
     return (
-      <GrnDetailView 
-        inward={{ ...currentInw, qcStatus: effectiveQcStatus, qcCheck: matchQc }} 
-        onBack={() => setSelectedInward(null)} 
-        onUpdateQc={handleUpdateQc} 
-        onOpenQcModal={handleOpenQcModal}
-        onEdit={(inw) => setEditingInward(inw)}
-      />
+      <>
+        <GrnDetailView 
+          inward={{ ...currentInw, qcStatus: effectiveQcStatus, qcCheck: matchQc }} 
+          onBack={() => setSelectedInward(null)} 
+          onUpdateQc={handleUpdateQc} 
+          onOpenQcModal={handleOpenQcModal}
+          onEdit={(inw) => setEditingInward(inw || currentInw)}
+        />
+        {editingInward && (
+          <RawMaterialInwardModal
+            editData={editingInward}
+            onClose={() => setEditingInward(null)}
+            onSaved={(updatedPayload) => {
+              if (updatedPayload) {
+                setSelectedInward(prev => ({ ...prev, ...updatedPayload }));
+              }
+              setEditingInward(null);
+            }}
+          />
+        )}
+      </>
     );
   }
 

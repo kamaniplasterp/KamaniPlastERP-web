@@ -244,8 +244,9 @@ export default function RawMaterialInwardModal({ onClose, onSaved, editData = nu
         remarks: form.remarks
       };
 
-      if (isEdit && editData?.id) {
-        await updateRmInward(editData.id, inwardPayload);
+      if (isEdit) {
+        const targetId = editData?.id || editData?.grnNo || form.grnNo;
+        await updateRmInward(targetId, inwardPayload);
         await showAlert(`Raw Material Inward GRN ${form.grnNo} updated successfully!`, {
           type: 'success',
           title: 'GRN Updated'
@@ -258,7 +259,7 @@ export default function RawMaterialInwardModal({ onClose, onSaved, editData = nu
         });
       }
 
-      if (onSaved) onSaved();
+      if (onSaved) onSaved(inwardPayload);
       onClose();
     } catch (err) {
       console.error('Error saving RM Inward:', err);

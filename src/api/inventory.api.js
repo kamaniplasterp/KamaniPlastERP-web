@@ -655,7 +655,7 @@ export async function recordRmInward(data) {
  */
 export async function updateRmInward(id, data) {
   if (!db) throw new Error('Firestore not initialized');
-  if (!id) throw new Error('Inward record ID is required for update');
+  if (!id && !data.grnNo) throw new Error('Inward record ID or GRN No is required for update');
 
   const grossWght = Number(data.grossWeight || 0);
   const boraCount = Number(data.boraCount || data.noOfArticles || 0);
@@ -690,15 +690,52 @@ export async function updateRmInward(id, data) {
     updatedAt: serverTimestamp()
   };
 
-  await updateDoc(doc(db, 'rmInwards', id), updatedDocData);
+  let targetDocId = id;
+  // If id is provided, verify whether doc exists by that direct id
+  if (targetDocId) {
+    try {
+      const snap = await getDoc(doc(db, 'rmInwards', targetDocId));
+      if (!snap.exists()) {
+        targetDocId = null;
+      }
+    } catch (_) {
+      targetDocId = null;
+    }
+  }
+
+  // If not found by direct id, query by grnNo
+  if (!targetDocId && (data.grnNo || id)) {
+    const searchGrn = data.grnNo || id;
+    try {
+      const qSnap = await getDocs(query(collection(db, 'rmInwards'), where('grnNo', '==', searchGrn)));
+      if (!qSnap.empty) {
+        targetDocId = qSnap.docs[0].id;
+      }
+    } catch (err) {
+      console.warn('Error querying rmInwards by grnNo:', err);
+    }
+  }
+
+  // If still not found, upsert with setDoc or addDoc
+  if (!targetDocId) {
+    if (id) {
+      await setDoc(doc(db, 'rmInwards', id), { ...updatedDocData, createdAt: serverTimestamp() }, { merge: true });
+      targetDocId = id;
+    } else {
+      const newRef = await addDoc(collection(db, 'rmInwards'), { ...updatedDocData, createdAt: serverTimestamp() });
+      targetDocId = newRef.id;
+    }
+  } else {
+    await updateDoc(doc(db, 'rmInwards', targetDocId), updatedDocData);
+  }
 
   logAuditEvent({
     category: 'INVENTORY',
     action: 'RAW_MATERIAL_INWARD_UPDATED',
-    summary: `Inward GRN ${data.grnNo || id} updated for ${data.supplierName} (${data.itemName} - ${netInwardKg} KG net)`,
-    targetId: data.grnNo || id,
+    summary: `Inward GRN ${data.grnNo || targetDocId} updated for ${data.supplierName} (${data.itemName} - ${netInwardKg} KG net)`,
+    targetId: data.grnNo || targetDocId,
     details: {
-      grnId: id,
+      grnId: targetDocId,
       grnNo: data.grnNo,
       supplierName: data.supplierName,
       challanNo: data.challanNo,
@@ -706,7 +743,7 @@ export async function updateRmInward(id, data) {
     }
   });
 
-  return id;
+  return targetDocId;
 }
 
 /**
